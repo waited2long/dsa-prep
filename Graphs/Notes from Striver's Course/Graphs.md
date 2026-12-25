@@ -53,7 +53,8 @@ For each node, all its neighbors are iterated over, i.e., the number of operatio
 Initialize a stack with the starting node, and run a loop which checks if the stack still has any elements. In every loop iteration, pop the top node from the stack and iterate over the node’s neighbors. **If the neighbor is not visited yet, add it to the stack and mark it as visited (like in BFS)**. The time complexity is O(V \+ E) for an undirected graph, because each time a node is processed from the stack, all its neighbors are iterated over. This means that processing all vertices takes V \+ 2.E operations, which is the same as BFS.
 
 **Key Takeaway from BFS and DFS lectures:** It is important to mark a node as visited immediately after placing it into the stack or queue. This prevents the node from being traversed multiple times if it has more than one neighbor.   
-Of course, it can be marked as visited once it is popped, but there is a risk of the node being added to the queue or stack multiple times if its neighbors are visited first. This can increase the auxiliary stack space from O(V) to O(V \+ E).  
+Of course, it can be marked as visited once it is popped, but there is a risk of the node being added to the queue or stack multiple times if its neighbors are visited first. This can increase the auxiliary stack space from O(V) to O(V \+ E).
+
 **Lecture 7: Number of Provinces ([LeetCode 547](https://leetcode.com/problems/number-of-provinces/))**
 
 Given an adjacency matrix, count the number of connected components.  
@@ -70,3 +71,9 @@ In this case, a valid neighbor of a land cell is another 4-directionally adjacen
 
 Given an m x n image, a starting pixel, and a replacement color, do a flood fill on the image from the starting pixel to all subsequent 4-directionally adjacent neighboring pixels that have the same color as the starting pixel, and replace their original color with the replacement color.  
 Answer: This is like finding a connected component from the starting pixel, and each time a node is visited, its color has to be changed to the replacement color. 
+
+**Lecture 10: Multi-Source BFS \- Rotting Oranges ([LeetCode 994](https://leetcode.com/problems/rotting-oranges/description/))**
+
+Given an m x n array with cells having values 0 representing an empty cell, 1 representing a fresh orange, and 2 representing a rotten orange, find the time it takes to rot all oranges in the grid. In each time step, a rotten orange can rot a fresh orange that is present in a cell above, below, to the left, or to the right. If a fresh orange cannot be reached, return \-1.  
+Answer: This is a classic example of Multi-Source BFS, which is a pattern worth knowing. The simplest way to visualize starting BFS from multiple points at the same time, is to imagine that all starting nodes are connected to some imaginary node, and that one step of the BFS algorithm has already occurred and the queue now contains all the starting nodes. This dramatically simplifies the whole idea, and we can simply continue with BFS as usual.   
+BFS is a much more intuitive approach than DFS for this problem. The time complexity is O(mn), and the space complexity is also O(mn) because of the queue.  
