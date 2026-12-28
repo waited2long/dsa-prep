@@ -98,3 +98,46 @@ The time complexity is O(m.n), and so is the space complexity.
 Given an m x n graph consisting of “X”s and “O”s, (where X represents water and O represents land), surround the regions of “O”s that are completely enclosed by “X”s. The question explicitly specifies that a region is not surrounded if and only if it has at least one cell on the boundary of the grid. Modify the grid in place, by changing surrounded “O”s to “X”s.  
 The key observation here is that a component is not surrounded if it has at least one cell on the grid boundary. So we traverse the boundary, and if we find an “O”, we start a traversal from it, and track which cell indices have been visited. Once all components with at least one cell on the boundary of the grid have been traversed using either BFS or DFS, we make another pass over the entire grid. This time, we check if a cell contains “O” but hasn’t been visited during traversal, which means that it can be surrounded, and we set it to “X”. The time complexity of the algorithm is O(mn) because imagine if we traverse the entire grid, and the space complexity is also O(mn) because we need a visited grid of the same size.
 
+**Lecture 15: Number of enclaves ([LeetCode 1020](https://leetcode.com/problems/number-of-enclaves/description/))**
+
+Given a binary m x n grid, where 1 represents land and 0 represents sea, count the number of land cells in the grid from which we cannot walk off the boundary of the grid. A move from one cell to another is considered valid only if it is in one of the four directions.  
+This is essentially the same problem as the last one. Simply check the boundary of the grid for a land cell, and start a traversal from that land cell if it hasn’t already been visited. In the end, make another pass over the grid and count the land cells that haven’t been visited. This is our answer. The time and space complexity is O(mn), as has been the case for all the grid problems that have utilized BFS or DFS traversal so far in the series. 
+
+**Lecture 16: Number of distinct islands ([LeetCode 694](https://leetcode.com/problems/number-of-distinct-islands/description/) \- Premium)**
+
+You are given an m x n matrix consisting of 1s and 0s, where 0 represents water and 1 represents land. You need to find the number of distinct islands. But what makes an island distinct? Consider the following example:
+
+1 1 0 0 1 1  
+1 0 0 0 0 0  
+0 0 0 0 0 0  
+0 0 0 0 1 1  
+0 0 0 0 1 0
+
+This matrix has two distinct islands. This is because the horizontally flipped L shaped island at the top left corner matches the shape of the island at the bottom right, and therefore, only one distinct shape should be counted. The question would be better phrased as: count the total number of distinctly shaped islands in a binary grid. 
+
+Answer: The explanation presented in this lecture highlights something worth noting: for the same input and assuming that our BFS/DFS traversal scripts are written to traverse the four directions in a fixed order, the sequence of nodes visited will always be deterministic. This is an important detail, because it is what we will leverage to identify islands of similar shapes. If we traverse the grid in scanline order, the top-left-most cell of each island will be visited first, and a traversal algorithm will follow a deterministic path. If we consider the top-left-most point of each island (which will definitely be encountered first in scanline order) as a basis point, and translate each cell of the island two dimensionally to (0, 0\) by simply subtracting the basis point’s x and y coordinates from it, and at the same time preserve the traversal order of the cells, we can convert this into a tuple. This tuple can uniquely identify a shape, and can be stored in a set. The length of the set is the final answer. The time complexity is O(m.n) for the traversal \+ another O(mn) to convert the traversal path to a tuple. The space complexity is also O(m.n) for the answer \+ another O(m.n) for the visited array. Details of implementation in attached script.
+
+**Lecture 17: Check if a graph is bipartite using BFS ([LeetCode 785](https://leetcode.com/problems/is-graph-bipartite/description/))**
+
+An undirected graph is considered bipartite if every node in the graph can be colored using two colors in a way that no two neighbors have the same color. Therefore, any acyclic undirected graph is a bipartite graph, since it is possible to travel from one end of the graph to the other whilst assigning different colors to neighbors. For an undirected graph containing cycles, it is considered bipartite if and only if it has no cycles of odd length.   
+So far in the series, we have not encountered any method to count the length of a cycle, but checking whether a graph is bipartite can be done using a traversal method. In this lecture, we use BFS, so we need a queue, along with an array to store the color of each node. Remember, we treat every graph as if it were a collection of connected components, and each time we encounter a new connected component, we proceed with BFS traversal by assigning the first encountered node the color 0\. If at any point during the traversal we encounter a neighboring node that is already colored and has the same color as the current node, we return false.  
+Turns out, this is the brute force approach for checking whether a graph is bipartite, and the time and complexity are the usual for BFS.
+
+**Lecture 18: Check if a graph is bipartite using DFS ([LeetCode 785](https://leetcode.com/problems/is-graph-bipartite/description/))**
+
+This lecture covers the same topic as the last one, except that we use DFS. Like before, we use an array to store the color of each node. The interesting detail for both BFS and DFS with a colors array is that it doubles as a visited array. If the color is \-1, we consider it unvisited and traverse it. Remember to always consider a graph as a collection of connected components. The time and space complexity are O(V \+ E) and O(V) respectively for DFS, but remember to account for the auxiliary stack space if using recursive DFS.
+
+**Lecture 19: Detect a cycle in a directed graph using DFS**
+
+The DFS approach for detecting a cycle in an undirected graph doesn’t work for directed graphs. Consider the diamond graph below:
+
+0 —\>  1  
+\|	\|  
+v	v  
+2 —\> 3
+
+If we DFS along the path 0 \-\> 2 \-\> 3, mark the nodes as visited, and backtrack and return to 3 from the node 1, we might think that we have found a cycle since 3 is already visited, but we would be WRONG. This is not a cycle, since we cannot traverse back to 0 from 3\. 
+
+To find a cycle in a directed graph, we use two arrays called visited and pathVisited (technically, this can be done using one array, but using two makes the approach explicit and easier to understand during revision). When we travel to a node using DFS, we mark its corresponding index in both visited and pathVisited arrays as 1\. But when we backtrack out of that node back to its parent, we set its index in pathVisited back to 0\. This means that the node has been previously visited, just not in the current path. Consider the diamond graph above, when we travel to 3 along the path {0, 2, 3}, we set visited\[3\] and pathVisited\[3\] to 1, but when we backtrack out, visited\[3\] remains 1, but pathVisited\[3\] is set to 0\. When we return to 3 along the path {0, 1, 3}, we see that 3 has been visited before, but since pathVisited\[3\] is 0, it was not visited before along the current path, and hence it is not a cycle.  
+**WE CONSIDER A DIRECTED GRAPH TO CONTAIN A CYCLE IF AND ONLY IF WE ENCOUNTER A TRAVERSABLE NEIGHBOR (VIA DFS) THAT HAS VALUES 1 IN BOTH VISITED AND PATH\_VISITED ARRAYS.** We can then simply return true instead of exploring other potentially unexplored paths. Remember to always traverse a directed graph like we traversed undirected graphs which were sets of multiple connected components. This kind of approach saves us from errors, when for example the first node that we encounter has no outgoing edges. The time and space complexity of detecting a cycle in a graph using DFS is the same as that of DFS, except that the two visited arrays add to the overall space required. Now that this concept is clear, think about how this could be implemented using a single array.
+
